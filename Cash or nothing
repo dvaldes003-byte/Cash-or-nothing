@@ -1,0 +1,88 @@
+
+import math
+from scipy.stats import norm
+
+def cash_or_nothing(S0, K, T, r, sigma, Q, option_type="call"):
+"""
+Modelo Black-Scholes para opciones Cash-or-Nothing (Digitales)
+
+Parámetros:
+S0 : float -> Precio inicial del subyacente
+K : float -> Precio de ejercicio
+T : float -> Tiempo al vencimiento (en años)
+r : float -> Tasa libre de riesgo
+sigma : float -> Volatilidad
+Q : float -> Pago fijo (cash payoff)
+option_type : str -> "call" o "put"
+
+Retorna:
+Valor de la opción
+"""
+
+d2 = (math.log(S0 / K) + (r - 0.5 * sigma ** 2) * T) / (sigma * math.sqrt(T))
+
+if option_type.lower() == "call":
+return Q * math.exp(-r * T) * norm.cdf(d2)
+elif option_type.lower() == "put":
+return Q * math.exp(-r * T) * norm.cdf(-d2)
+else:
+raise ValueError("El tipo de opción debe ser 'call' o 'put'.")
+
+# Ejemplo:
+S0 = 100 # precio actual
+K = 105 # strike
+T = 1 # 1 año
+r = 0.05 # 5% tasa libre de riesgo
+sigma = 0.2 # 20% volatilidad
+Q = 10 # pago fijo
+
+call_value = cash_or_nothing(S0, K, T, r, sigma, Q, "call")
+put_value = cash_or_nothing(S0, K, T, r, sigma, Q, "put")
+
+print(f"Valor Call Cash-or-Nothing: {call_value:.4f}")
+print(f"Valor Put Cash-or-Nothing: {put_value:.4f}")
+
+import math
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import norm
+
+def cash_or_nothing(S0, K, T, r, sigma, Q, option_type="call"):
+"""
+Modelo Black-Scholes para opciones Cash-or-Nothing (Digitales)
+"""
+d2 = (np.log(S0 / K) + (r - 0.5 * sigma ** 2) * T) / (sigma * np.sqrt(T))
+
+if option_type.lower() == "call":
+return Q * np.exp(-r * T) * norm.cdf(d2)
+elif option_type.lower() == "put":
+return Q * np.exp(-r * T) * norm.cdf(-d2)
+else:
+raise ValueError("El tipo de opción debe ser 'call' o 'put'.")
+
+# Parámetros base
+K = 105 # Strike
+T = 1 # 1 año
+r = 0.05 # 5% tasa libre de riesgo
+sigma = 0.2 # 20% volatilidad
+Q = 10 # Pago fijo
+
+# Rango de precios iniciales del subyacente
+S_range = np.linspace(50, 150, 200)
+
+# Valores de las opciones
+call_values = [cash_or_nothing(S, K, T, r, sigma, Q, "call") for S in S_range]
+put_values = [cash_or_nothing(S, K, T, r, sigma, Q, "put") for S in S_range]
+
+# Graficar
+plt.figure(figsize=(10,6))
+plt.plot(S_range, call_values, label="Call Cash-or-Nothing", color="blue")
+plt.plot(S_range, put_values, label="Put Cash-or-Nothing", color="red")
+plt.axvline(K, color="black", linestyle="--", label=f"Strike K={K}")
+
+plt.title("Valor de la opción Cash-or-Nothing (Digital)")
+plt.xlabel("Precio inicial del subyacente (S0)")
+plt.ylabel("Valor de la opción")
+plt.legend()
+plt.grid(True)
+plt.show()
